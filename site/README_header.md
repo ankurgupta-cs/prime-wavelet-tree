@@ -8,7 +8,7 @@ Code and data for compressing the table of Carmichael numbers below 10<sup>24</s
 - **Data:** [blue.butler.edu/~jewebste/prime-wavelet-tree](https://blue.butler.edu/~jewebste/prime-wavelet-tree/)
 - **Paper:** [arXiv:2610.02550](https://arxiv.org/abs/2610.02550)
 - **Citation:** [BibTeX on the website](https://ankurgupta-cs.github.io/prime-wavelet-tree/#cite)
-- **Licence:** data public domain ([CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)), code licence pending a decision by Butler University
+- **Licence:** [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) for the code and the data files
 
 The [website](https://ankurgupta-cs.github.io/prime-wavelet-tree/) has the results table, every data file with its SHA-256, and the commands that rebuild and check each file.
 <!-- links:end -->

@@ -57,3 +57,13 @@ oracle_block_cns	fact	-	-	CNs per oracle block	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-
 rebuild_date	fact	-	-	date the code in this repository rewrote every cell file byte for byte (gate_sha256)	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	2026-10-06	-
 dstar_export_s	fact	-	-	seconds to export the d* file's paths (pwt2_decode --emit-paths), 1 thread, other jobs running, 2026-10-06	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	304.2	-
 dstar_reencode_s	fact	-	-	seconds to re-encode the exported d* paths (pwt2_encode), 4 threads, other jobs running, 2026-10-06	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	450	-
+query_counts_dmin_bits	fact	-	-	bits per CN to code the subtree counts of the d_min tree file (cell 111; every child count but the last, length symbol per depth plus raw bits; results/runs/querycost/querycost_dmin_tree.txt, rule (1))	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	1.0752	-
+query_counts_dmin_bytes	fact	-	-	bytes of those subtree counts on the d_min tree file (results/runs/querycost/querycost_dmin_tree.txt, rule (1))	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	41434407	-
+query_counts_dstar_bits	fact	-	-	bits per CN to code the subtree counts of the d* tree file (cell 111x; same rule; results/runs/querycost/querycost_dstar_tree.txt, rule (1))	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	1.1157	-
+query_counts_dstar_bytes	fact	-	-	bytes of those subtree counts on the d* tree file (results/runs/querycost/querycost_dstar_tree.txt, rule (1))	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	42993531	-
+query_root_children_dmin	fact	-	-	children of the root of the d_min tree file (results/runs/querycost/querycost_dmin_tree.txt, depth 1)	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	778338	-
+query_root_children_dstar	fact	-	-	children of the root of the d* tree file (results/runs/querycost/querycost_dstar_tree.txt, depth 1)	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	780676	-
+query_depth_dmin	fact	-	-	maximum depth of the d_min tree file (results/runs/querycost/querycost_dmin_tree.txt)	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	12	-
+query_depth_dstar	fact	-	-	maximum depth of the d* tree file (results/runs/querycost/querycost_dstar_tree.txt)	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	11	-
+query_primes_dmin	fact	-	-	primes in the rank table of the d_min tree file (m, results/runs/querycost/querycost_dmin_tree.txt)	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	7037363	-
+query_primes_dstar	fact	-	-	primes in the rank table of the d* tree file (m, results/runs/querycost/querycost_dstar_tree.txt)	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	-	6993373	-

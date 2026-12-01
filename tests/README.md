@@ -18,4 +18,4 @@ The folder `prefix/` holds these files.
 - `selftest_runs.txt` and `runs/` record the runs that froze and confirmed the goldens.
 - `SHA256SUMS` lists the hashes of the files in `prefix/`.
 
-The table-derived files here (`fixtures/fix_*.txt`, `prefix/prefix_1e12.txt`, `prefix/prefix.orc1`, `prefix/golden_files/`) are excerpts of the Shallue-Webster table. They are data, dedicated to the public domain under CC0 1.0 like the hosted files. See the README's Data section.
+The table-derived files here (`fixtures/fix_*.txt`, `prefix/prefix_1e12.txt`, `prefix/prefix.orc1`, `prefix/golden_files/`) are excerpts of the Shallue-Webster table. They are data, licensed under CC BY 4.0 like the rest of the repository and the hosted files. See the README's Data and Licence sections.

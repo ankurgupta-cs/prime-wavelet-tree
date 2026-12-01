@@ -13,13 +13,24 @@ Each build must pass its own link check with zero problems. On top of that:
   b  repository, website, the data directory, every hosted file, every index file
      of the data folder, every specification and every cell folder are linked;
      no marker is left; the data folder files are written, and their SHA256SUMS
-     equals the repository's byte for byte
+     equals the repository's byte for byte; every data file link of the data
+     folder index carries the download attribute; the optional .htaccess is
+     written beside the data folder (one comment line, one AddType line for the
+     hosted extensions); the licence wording matches site.json (no CC0 or
+     "public domain" under an attribution licence) and LICENSE-DATA.txt holds the
+     copyright line and the licence URL; the queries page is built from
+     docs/QUERIES.md, every page's navigation links it, and it links its
+     Markdown source and the repository files it cites
   c  GitHub links present, nothing in the data directory, every download is a marker
 Then negative tests: a broken local link, an unknown host, a bad owner, a plain-http
 data URL, a website link in a non-canonical form, a README block without its data
-link, a data_base_url that disagrees with results/cells.tsv and a stale page must
-each make build_site.py fail; a null arXiv id must build cleanly; the other value of
-repo_public must change the data folder wording (a GitHub link once public, plain
+link, a data_base_url that disagrees with results/cells.tsv, a stale page and a data
+file link without the download attribute must each make build_site.py fail; a
+docs/QUERIES.md number that disagrees with results/cells.tsv, Markdown outside the
+subset the site renders and a link that leaves the repository must each be
+refused; a null
+arXiv id must build cleanly; the other value of repo_public must change the data
+folder wording (links to the repository and the website once public, plain
 'will be released at' before) and leave docs/ as it is. The repository's
 own docs/, README.md and site/README_header.md are never written. Python 3.8+,
 standard library only.
@@ -33,6 +44,7 @@ import subprocess
 import sys
 import tempfile
 from pathlib import Path
+from urllib.parse import quote
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
@@ -60,15 +72,16 @@ def hrefs(docs):
     return out
 
 
-def data_folder_ok(dfolder, repo, public):
-    """The repository in the data folder files: a link ('is at') once public, plain text
-    ('will be released at') and no GitHub link before."""
+def data_folder_ok(dfolder, repo, public, site=None):
+    """The repository in the data folder files: a link ('is at') once public, with the
+    website linked too, plain text ('will be released at') and no GitHub link before."""
     pages = [dfolder / "index.html", dfolder / "v1" / "index.html"]
     texts = [p.read_text(encoding="utf-8") for p in pages] + [(dfolder / "v1" / "README.txt").read_text(encoding="utf-8")]
     links = [h for p in pages for _, _, h, _ in B.scan_html(p.read_text(encoding="utf-8")).links]
     gh = [h for h in links if "github" in h]
     if public:
-        return repo in links and not any("will be released" in t for t in texts)
+        return (repo in links and (site is None or (site in links and site in texts[2]))
+                and not any("will be released" in t for t in texts))
     return not gh and all("will be released at" in t for t in texts)
 
 
@@ -135,6 +148,7 @@ def main():
             expect(rmk == 5, name, "README markers %d, expected 5 (repository, website, data, BibTeX, "
                    "website pointer)" % rmk)
             expect(not dfolder.exists(), name, "data folder files written without data URLs")
+            expect(not (d / B.HTACCESS_NAME).exists(), name, "optional .htaccess written without data URLs")
         if name in ("b", "c"):
             repo = "https://github.com/%s/%s" % (owner, base["repo_name"])
             site = "https://%s.github.io/%s/" % (owner.lower(), base["repo_name"])
@@ -167,8 +181,41 @@ def main():
             man = (dfolder / "v1" / "MANIFEST.tsv").read_text(encoding="utf-8").splitlines()
             expect(len(man) == len(hosted) + 1 and all(f in "\n".join(man) for f in hosted), name,
                    "MANIFEST.tsv does not list every hosted file once")
-            expect(data_folder_ok(dfolder, repo, base["repo_public"]), name,
+            expect(data_folder_ok(dfolder, repo, base["repo_public"], site), name,
                    "data folder wording does not match repo_public=%s" % base["repo_public"])
+            v1 = (dfolder / "v1" / "index.html").read_text(encoding="utf-8")
+            nodl = [f for f in hosted if '<a href="%s" download>' % quote(f) not in v1]
+            expect(not nodl, name, "data file links without the download attribute: %s" % nodl)
+            ht = d / B.HTACCESS_NAME
+            exts = []
+            for f in hosted:
+                e = Path(f).suffix
+                if e not in exts:
+                    exts.append(e)
+            htl = ht.read_text(encoding="utf-8").splitlines() if ht.exists() else []
+            expect(len(htl) == 2 and htl[0].startswith("# ") and "500" in htl[0]
+                   and htl[1] == "AddType application/octet-stream " + " ".join(exts), name,
+                   "optional .htaccess missing or not one comment line and one AddType line: %r" % htl)
+            expect(not (dfolder / ".htaccess").exists() and not (dfolder / B.HTACCESS_NAME).exists(), name,
+                   "the optional .htaccess is inside the data folder output")
+            lic_spdx = base["data_licence"]
+            if lic_spdx and lic_spdx not in B.PUBLIC_DOMAIN:
+                outs_text = [p.read_text(encoding="utf-8") for p in docs.rglob("*.html")] + [readme]
+                outs_text += [p.read_text(encoding="utf-8") for p in dfolder.rglob("*") if p.is_file()]
+                stale = [w for w in ("CC0", "public domain", "publicdomain") if any(w in x for x in outs_text)]
+                expect(not stale, name, "licence wording of a public domain dedication left: %s" % stale)
+                ld = (dfolder / "v1" / "LICENSE-DATA.txt").read_text(encoding="utf-8")
+                expect(B.LICENCES[lic_spdx][1] in ld and (not base.get("copyright") or base["copyright"] in ld),
+                       name, "LICENSE-DATA.txt lacks the licence URL or the copyright line")
+                expect(B.LICENCES[lic_spdx][1] in readme, name, "README block lacks the licence link")
+            qp = links.get("queries.html", [])
+            blob = "%s/blob/%s/" % (repo, base["branch"])
+            want_q = [blob + "docs/QUERIES.md", blob + "src/cnfactor.hpp", blob + "docs/PWT2_FORMAT.md",
+                      blob + "results/cells.tsv", "%s/tree/%s/results/runs/querycost" % (repo, base["branch"])]
+            expect(qp and all(w in qp for w in want_q), name,
+                   "queries.html lacks links to %s" % [w for w in want_q if w not in qp])
+            nonav = [pg for pg, hs in links.items() if not any(h.endswith("queries.html") for h in hs)]
+            expect(not nonav, name, "pages without a link to the queries page: %s" % nonav[:5])
             rd = (ROOT / "docs").resolve()
             same = all((rd / p.relative_to(docs)).exists() and (rd / p.relative_to(docs)).read_bytes() == p.read_bytes()
                        for p in docs.rglob("*") if p.is_file())
@@ -177,6 +224,7 @@ def main():
             expect(not [h for h in allh + rlinks if h.startswith(folder)], name, "links into the data directory")
             expect(mk.get("data.html", 0) >= len(hosted) + 3, name, "data page lacks download markers")
             expect(rmk == 1, name, "README markers %d, expected 1 (data)" % rmk)
+            expect(not (d / B.HTACCESS_NAME).exists(), name, "optional .htaccess written without data URLs")
         summary.append("%s  exit %d  pages %d  links %d  external hosts %s  markers %d (README %d)"
                        % (name, rc, len(links), len(allh), ",".join(ext), nmk, rmk))
         for line in log.splitlines():
@@ -256,6 +304,43 @@ def main():
     summary.append("negative 8: a hand-edited page -> exit %d (%s)" % (rc, "caught" if rc == 1 else "MISSED"))
     page.write_text(p0, encoding="utf-8")
 
+    # 8b: a data file link in the data folder index without the download attribute
+    v1p = work / "b" / "data-folder" / "v1" / "index.html"
+    v1t = v1p.read_text(encoding="utf-8")
+    probs = B.check_data_folder({Path("v1/index.html"): v1t.replace(" download>", ">", 1)}, cfg0,
+                                model["facts"]["text_url"], set(hosted + index_files), None, hosted)
+    ok8b = any("download attribute" in x for x in probs)
+    expect(ok8b, "negative", "a data file link without the download attribute is not caught")
+    summary.append("negative 8b: a data file link without the download attribute -> %s"
+                   % ("caught" if ok8b else "MISSED"))
+
+    # 8c: the queries page: a number that disagrees with results/cells.tsv, Markdown the
+    # site cannot render, a link out of the repository, a hand-edited page
+    site0 = B.Site(cfg0, model)
+    md0 = model["queries_md"]
+    bits = model["tsv_facts"]["query_counts_dmin_bits"]
+    for label, md in (("a number off by one digit", md0.replace(bits, bits[:-1] + str((int(bits[-1]) + 1) % 10), 1)),
+                      ("a Markdown table", md0 + "\n| a | b |\n"),
+                      ("a numbered list", md0 + "\n1. one\n"),
+                      ("a link out of the repository", md0 + "\nSee [x](../../outside.txt).\n")):
+        model["queries_md"] = md
+        try:
+            site0.queries_page()
+            ok = False
+        except B.BuildError:
+            ok = True
+        expect(ok, "negative", "docs/QUERIES.md with %s is not refused" % label)
+        summary.append("negative 8c: docs/QUERIES.md with %s -> %s" % (label, "refused" if ok else "MISSED"))
+    model["queries_md"] = md0
+    qpage = neg / "docs" / "queries.html"
+    q0 = qpage.read_text(encoding="utf-8")
+    qpage.write_text(q0.replace("1.0752", "1.0753", 1), encoding="utf-8")
+    rc, log = check_neg()
+    expect(rc == 1 and "out of date" in log and "queries.html" in log, "negative",
+           "a hand-edited queries page is not caught (exit %d)" % rc)
+    summary.append("negative 8d: a hand-edited queries page -> exit %d (%s)" % (rc, "caught" if rc == 1 else "MISSED"))
+    qpage.write_text(q0, encoding="utf-8")
+
     # 9: a null arXiv id builds cleanly: no link to the paper, never "arXiv:None"
     (rc, log), o = bad_config("noarxiv.json", arxiv_id=None)
     p4 = o / "docs" / "index.html"
@@ -268,7 +353,8 @@ def main():
     flip = not base["repo_public"]
     (rc, log), o = bad_config("public.json", repo_public=flip)
     repo = "https://github.com/%s/%s" % (owner, base["repo_name"])
-    ok10 = rc == 0 and data_folder_ok(o / "data-folder", repo, flip)
+    ok10 = rc == 0 and data_folder_ok(o / "data-folder", repo, flip,
+                                      "https://%s.github.io/%s/" % (owner.lower(), base["repo_name"]))
     same_docs = all((work / "b" / "docs" / p.relative_to(o / "docs")).read_bytes() == p.read_bytes()
                     for p in (o / "docs").rglob("*") if p.is_file())
     expect(ok10 and same_docs, "check 10", "repo_public=%s: exit %d, data folder wording %s, docs/ %s"

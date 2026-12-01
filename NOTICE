@@ -1,0 +1,30 @@
+The Prime Wavelet Tree: code and files for compressing the Carmichael
+numbers below 10^24
+
+Copyright 2026 Ankur Gupta, Jonathan Webster and Sylvia Webster
+
+Everything in this repository is licensed under the Creative Commons
+Attribution 4.0 International License (CC BY 4.0). This covers the code,
+the documentation, the run logs and the test files. The data files are
+under the same licence. They are in the data folder at
+
+  https://blue.butler.edu/~jewebste/prime-wavelet-tree/
+
+The data files and the table-derived test files in tests/ encode the table
+of the Carmichael numbers below 10^24 computed by Andrew Shallue and
+Jonathan Webster.
+
+The file LICENSE holds the legal code. It is the text published at
+https://creativecommons.org/licenses/by/4.0/legalcode.txt, unchanged
+(SHA-256 9ba9550ad48438d0836ddab3da480b3b69ffa0aac7b7878b5a0039e7ab429411).
+The licence is summarised at https://creativecommons.org/licenses/by/4.0/ .
+
+If you use the code or the data files, cite the paper:
+
+  A. Gupta, J. Webster and S. Webster. The Prime Wavelet Tree: Compressing
+  the Carmichael Numbers. arXiv:2610.02550.
+
+If you use the data files, also cite the table:
+
+  A. Shallue and J. Webster. Algorithms for Carmichael numbers.
+  arXiv:2506.09903.

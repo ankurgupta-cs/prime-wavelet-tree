@@ -8,7 +8,7 @@ Code and data for compressing the table of Carmichael numbers below 10<sup>24</s
 - **Data:** [blue.butler.edu/~jewebste/prime-wavelet-tree](https://blue.butler.edu/~jewebste/prime-wavelet-tree/)
 - **Paper:** [arXiv:2610.02550](https://arxiv.org/abs/2610.02550)
 - **Citation:** [BibTeX on the website](https://ankurgupta-cs.github.io/prime-wavelet-tree/#cite)
-- **Licence:** data public domain ([CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)), code licence pending a decision by Butler University
+- **Licence:** [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) for the code and the data files
 
 The [website](https://ankurgupta-cs.github.io/prime-wavelet-tree/) has the results table, every data file with its SHA-256, and the commands that rebuild and check each file.
 <!-- links:end -->
@@ -92,7 +92,7 @@ Environment: `DATA` (downloaded files, default `data/`), `WORK` (intermediates a
 What each check proves:
 
 - **verify** (minutes): the file has the published bytes and decodes. For the trees and the lists of n, the decoded set hashes to the CN set's SHA-256. For the d<sub>min</sub> lists, it hashes to the d<sub>min</sub> list's.
-- **certify** (2 to 4 minutes for a tree, 1 to 2 minutes for a list of n, about 25 minutes on 13 threads for a d<sub>min</sub> list, which needs every d factored): every decoded CN equals the oracle's, in order.
+- **certify** (under 5 minutes for a tree, 1 to 2 minutes for a list of n, about 25 minutes on 13 threads for a d<sub>min</sub> list, which needs every d factored): every decoded CN equals the oracle's, in order.
 - **rebuild** (the Build column, plus disk for the intermediates, `disk_gb` in each `CELL`): the encoders write the published file from the oracle, byte for byte.
 - **check** (about a minute): all of the above on the 8,241 CNs below 10<sup>12</sup>, against frozen hashes in `tests/prefix/golden_prefix.tsv`.
 
@@ -118,6 +118,10 @@ The d\* divisors come from a 33-hour greedy local search (`dsel_set2`). It moves
 
 The search writes its choice as one mask per CN (`--masks-out`, [docs/MASKS_FORMAT.md](docs/MASKS_FORMAT.md)). `ROUTE=masks` encodes the file from such masks. The masks of the published search are not hosted. Their SHA-256 is `masks_sha256` in `cells/111x-pwt-dstar/CELL`.
 
+## Queries
+
+The files decode in full and answer no queries. [docs/QUERIES.md](docs/QUERIES.md) says why, and what select, member and prank would cost on the d<sub>min</sub> and d\* trees. It is also the [queries page](https://ankurgupta-cs.github.io/prime-wavelet-tree/queries.html) of the website.
+
 ## Reproducibility
 
 - The published files were written by an x86-64 build with FMA3 (GCC 16.1.0, `-O2 -march=native`). `make` builds the same way (`NATIVE=1`). The tree encoder's model choice and the d\* search use floating point. So byte identity of a rebuild is established for this build only, and for the encoders, not for a rerun of the search. `NATIVE=0` gives a portable build. Every decoder is integer-only and portable.
@@ -136,14 +140,14 @@ tests/      unit tests, the 637 fixture lines, the 10^12 prefix self-test, craft
 cells/      one folder per cell: CELL manifest, build.sh, decode.sh, expected/, runs/
 oracle/     the oracle and the text table: manifests, build.sh, decode.sh
 results/    cells.tsv (every number), render.py, comparison.tex, INTERMEDIATES, runs/
-docs/       file format specifications, and the website (generated, served by GitHub Pages)
+docs/       file format specifications, QUERIES.md, and the website (generated, served by GitHub Pages)
 site/       the website generator, its prose and links (cells.json, site.json) and its tests
 scripts/    the drivers behind the make targets
 ```
 
-Formats: [oracle](docs/ORACLE_FORMAT.md), [VByte lists](docs/VBG_FORMAT.md), [residue-class lists](docs/CND_FORMAT.md), [prime wavelet trees](docs/PWT2_FORMAT.md) (built on [an earlier tree format](docs/PWT_FORMAT.md)), [path files](docs/PATHS_FORMAT.md), [search masks](docs/MASKS_FORMAT.md).
+Formats: [oracle](docs/ORACLE_FORMAT.md), [VByte lists](docs/VBG_FORMAT.md), [residue-class lists](docs/CND_FORMAT.md), [prime wavelet trees](docs/PWT2_FORMAT.md) (built on [an earlier tree format](docs/PWT_FORMAT.md)), [path files](docs/PATHS_FORMAT.md), [search masks](docs/MASKS_FORMAT.md). Queries: [docs/QUERIES.md](docs/QUERIES.md).
 
-The website is built from `results/cells.tsv`, the cell scripts and `site/`. `make site` writes `docs/`, the links block at the top of this README and its Citation block. It also writes the text files of the data folder to `dist/data-folder/`. `make site-check` checks every page and link and runs the site tests.
+The website is built from `results/cells.tsv`, the cell scripts, `docs/QUERIES.md` and `site/`. `make site` writes `docs/`, the links block at the top of this README and its Citation block. It also writes the text files of the data folder to `dist/data-folder/`, and an optional `.htaccess` for that folder to `dist/htaccess-optional.txt`. `make site-check` checks every page and link and runs the site tests.
 
 ## Citation
 
@@ -167,8 +171,12 @@ The table itself is by A. Shallue and J. Webster, *Algorithms for Carmichael num
 
 ## Data
 
-The hosted files are lossless encodings of the table of A. Shallue and J. Webster. They are dedicated to the public domain under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). The data folder holds the dedication (`LICENSE-DATA.txt`). The table-derived files in `tests/` (`fixtures/fix_*.txt`, `prefix/prefix_1e12.txt`, `prefix/prefix.orc1` and `prefix/golden_files/`) are data under the same dedication. If you use the data, please cite the table (Shallue and Webster, arXiv:2506.09903) and the paper.
+The hosted files are lossless encodings of the table of A. Shallue and J. Webster. The table-derived files in `tests/` (`fixtures/fix_*.txt`, `prefix/prefix_1e12.txt`, `prefix/prefix.orc1` and `prefix/golden_files/`) are data too. See [Licence](#licence).
 
 ## Licence
 
-The code licence is pending a decision by Butler University. This repository has no `LICENSE` file yet.
+Copyright 2026 Ankur Gupta, Jonathan Webster and Sylvia Webster.
+
+Everything here is licensed under the [Creative Commons Attribution 4.0 International License](https://creativecommons.org/licenses/by/4.0/) (CC BY 4.0). This covers the code, the documentation, the run logs and the test files. The hosted data files are under the same licence. The data folder holds their notice (`LICENSE-DATA.txt`). [LICENSE](LICENSE) holds the legal code, unchanged from Creative Commons. [NOTICE](NOTICE) gives the copyright line and the attribution.
+
+If you use the code or the data files, cite the paper (A. Gupta, J. Webster and S. Webster, *The Prime Wavelet Tree: Compressing the Carmichael Numbers*, arXiv:2610.02550). If you use the data files, also cite the table (A. Shallue and J. Webster, *Algorithms for Carmichael numbers*, arXiv:2506.09903).
